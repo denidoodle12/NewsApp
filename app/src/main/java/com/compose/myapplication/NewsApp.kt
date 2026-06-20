@@ -4,6 +4,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -55,27 +56,34 @@ fun NewsApp(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         containerColor = Color.White,
         bottomBar = {
-            BottomBar(
-                currentRoute = currentRoute,
-                bookmarkCount = bookmarkCount,
-                onNavigate = { screen ->
-                    navController.navigate(screen.route) {
-                        // Pop up to start destination to avoid building a large back stack
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
+            if (showBottomBar) {
+                BottomBar(
+                    currentRoute = currentRoute,
+                    bookmarkCount = bookmarkCount,
+                    onNavigate = { screen ->
+                        navController.navigate(screen.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
-                },
-                visible = showBottomBar
-            )
+                )
+            }
         }
     ) { innerPadding ->
+        // For the detail screen, skip top padding so the hero image is truly full-bleed.
+        // Other screens keep the full innerPadding (status bar top + bottom bar bottom).
+        val topPadding = if (currentRoute.startsWith("detail/")) 0.dp
+                         else innerPadding.calculateTopPadding()
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(
+                    top = topPadding,
+                    bottom = innerPadding.calculateBottomPadding()
+                ),
             color = Color.White
         ) {
             NavHost(

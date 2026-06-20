@@ -1,10 +1,5 @@
 package com.compose.myapplication.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -65,19 +60,13 @@ fun BottomBar(
     currentRoute: String,
     bookmarkCount: Int,
     onNavigate: (Screen) -> Unit,
-    visible: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+    NavigationBar(
+        modifier = modifier.height(64.dp),
+        containerColor = ChronicleWhite,
+        tonalElevation = 0.dp
     ) {
-        NavigationBar(
-            modifier = modifier.height(64.dp),
-            containerColor = ChronicleWhite,
-            tonalElevation = 0.dp
-        ) {
             navItems.forEach { item ->
                 val isSelected = currentRoute == item.screen.route
 
@@ -125,7 +114,6 @@ fun BottomBar(
                         indicatorColor = DividerColor
                     )
                 )
-            }
         }
     }
 }

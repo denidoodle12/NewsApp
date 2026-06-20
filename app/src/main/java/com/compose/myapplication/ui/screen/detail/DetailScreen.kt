@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,6 +110,8 @@ fun DetailScreen(
     Scaffold(
         modifier = modifier,
         containerColor = ChronicleWhite,
+        // Prevent inner Scaffold from re-applying window insets already handled by outer Scaffold
+        contentWindowInsets = WindowInsets(0),
         // ── Bottom Action Bar ────────────────────────────────────────────────
         bottomBar = {
             Row(
@@ -182,13 +186,16 @@ fun DetailScreen(
                     contentScale = ContentScale.Crop
                 )
 
-                // Action overlay (back, bookmark, share)
+                // Action overlay (back, bookmark, share) — statusBarsPadding so icons
+                // sit below the transparent status bar on the full-bleed hero.
                 DetailTopOverlay(
                     isBookmarked = a.isBookmarked,
                     onBackClick = onBackClick,
                     onBookmarkClick = { viewModel.toggleBookmark() },
                     onShareClick = { /* Share */ },
-                    modifier = Modifier.align(Alignment.TopStart)
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
                 )
             }
 
