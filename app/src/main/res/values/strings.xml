@@ -1,3 +1,39 @@
 <resources>
-    <string name="app_name">newsapp</string>
+    <string name="app_name">The Chronicle</string>
+    <string name="app_tagline">Your daily editorial digest</string>
+
+    <!-- Navigation labels -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_about">About</string>
+
+    <!-- Actions -->
+    <string name="action_save_article">Save Article</string>
+    <string name="action_saved">Saved</string>
+    <string name="action_share">Share Article</string>
+    <string name="action_back">Go back</string>
+    <string name="action_see_all">See All</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear_search">Clear search</string>
+
+    <!-- Content descriptions -->
+    <string name="desc_article_image">Article hero image</string>
+    <string name="desc_author_avatar">Author profile picture</string>
+    <string name="desc_user_avatar">User profile</string>
+    <string name="desc_verified_source">Verified source</string>
+    <string name="desc_bookmark">Bookmark article</string>
+    <string name="desc_remove_bookmark">Remove from library</string>
+
+    <!-- Labels -->
+    <string name="label_top_stories">TOP STORIES TODAY</string>
+    <string name="label_trending">TRENDING TOPICS</string>
+    <string name="label_all_articles">ALL ARTICLES</string>
+    <string name="label_min_read">min read</string>
+
+    <!-- Empty states -->
+    <string name="empty_library_title">Your library is empty</string>
+    <string name="empty_library_body">Save articles from Home or Detail screen and they\'ll appear here.</string>
+    <string name="empty_search_title">No articles found</string>
+    <string name="empty_category_title">No articles in this category</string>
 </resources>

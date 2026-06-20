@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,16 +97,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                 letterSpacing = 2.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = buildString {
-                    append("The ")
-                },
-                fontFamily = PlayfairDisplayFontFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 28.sp,
-                color = ChronicleWhite
-            )
-            // "The Chronicle" annotated logo
+            // "The Chronicle" logo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "The ",
@@ -264,7 +256,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 
             // Footer note
             Text(
-                text = "Built with ❤️ for Dicoding Android Expert Submission",
+                text = "Built with ❤️ for Dicoding Jetpack Compose Submission",
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
@@ -373,8 +365,3 @@ private fun InfoRow(
     }
 }
 
-// ─── Offset extension for Modifier ────────────────────────────────────────────
-private fun Modifier.offset(y: androidx.compose.ui.unit.Dp): Modifier =
-    this.padding(top = y.coerceAtLeast(0.dp)).let {
-        if (y < 0.dp) this.padding(top = 0.dp) else it
-    }
