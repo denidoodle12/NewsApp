@@ -8,9 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -50,10 +48,8 @@ fun NewsApp(modifier: Modifier = Modifier) {
     // Hide bottom bar on detail screen
     val showBottomBar = !currentRoute.startsWith("detail/")
 
-    // Bookmark count drives the Library tab badge
-    // Re-reads on every recomposition triggered by SnapshotStateList changes
-    var bookmarkCount by remember { mutableIntStateOf(0) }
-    bookmarkCount = repository.getBookmarkCount()
+    // Reads bookmarkedIds.size from SnapshotStateList — reactive inside composable
+    val bookmarkCount = repository.bookmarkedIds.size
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

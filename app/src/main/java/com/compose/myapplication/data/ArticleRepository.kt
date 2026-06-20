@@ -6,44 +6,36 @@ import com.compose.myapplication.model.Article
 /**
  * Single source of truth for article data and bookmark state.
  *
- * Bookmark state is maintained in-memory using a [mutableStateListOf] (fake list),
- * satisfying the optional criteria without requiring a database.
+ * Bookmark state is maintained in-memory using a [mutableStateListOf] (SnapshotStateList).
+ * Because it integrates with Compose's snapshot system, reading [bookmarkedIds] inside
+ * a Composable or ViewModel collecting state will trigger recomposition automatically.
  *
- * Usage: Use [ArticleRepository.getInstance] to obtain the singleton instance.
- * The companion object ensures a single shared state across all ViewModels.
+ * Usage: obtain the singleton via [ArticleRepository.getInstance].
  */
 class ArticleRepository private constructor() {
 
-    // ─── Private State ─────────────────────────────────────────────────────────
+    // ─── Reactive Bookmark State ───────────────────────────────────────────────
+    // Public SnapshotStateList — Compose can observe .size and .contains() reactively
+    val bookmarkedIds = mutableStateListOf<Int>()
 
-    // Set of bookmarked article IDs — drives bookmark state across all screens
-    private val _bookmarkedIds = mutableStateListOf<Int>()
-
-    // ─── Public API ────────────────────────────────────────────────────────────
+    // ─── Article Access ────────────────────────────────────────────────────────
 
     /**
-     * Returns the full list of articles, with [Article.isBookmarked] populated
-     * based on the current bookmark state.
+     * Returns all articles with [Article.isBookmarked] populated from current state.
      */
-    fun getAllArticles(): List<Article> {
-        return FakeArticleDataSource.articles.map { article ->
-            article.copy(isBookmarked = _bookmarkedIds.contains(article.id))
-        }
-    }
+    fun getAllArticles(): List<Article> =
+        FakeArticleDataSource.articles.map { it.copy(isBookmarked = bookmarkedIds.contains(it.id)) }
 
     /**
      * Returns a single article by [id], or null if not found.
-     * Bookmark state is applied.
      */
-    fun getArticleById(id: Int): Article? {
-        return FakeArticleDataSource.articles
+    fun getArticleById(id: Int): Article? =
+        FakeArticleDataSource.articles
             .find { it.id == id }
-            ?.copy(isBookmarked = _bookmarkedIds.contains(id))
-    }
+            ?.copy(isBookmarked = bookmarkedIds.contains(id))
 
     /**
-     * Returns all articles whose [Article.category] matches [category] (case-insensitive).
-     * Returns all articles if [category] is "Latest" or blank.
+     * Returns articles filtered by [category]. Returns all if "Latest" or blank.
      */
     fun getArticlesByCategory(category: String): List<Article> {
         val all = getAllArticles()
@@ -60,51 +52,32 @@ class ArticleRepository private constructor() {
      */
     fun searchArticles(query: String): List<Article> {
         val all = getAllArticles()
-        return if (query.isBlank()) {
-            all
-        } else {
-            all.filter { it.title.contains(query, ignoreCase = true) }
-        }
+        return if (query.isBlank()) all
+        else all.filter { it.title.contains(query, ignoreCase = true) }
     }
 
-    /**
-     * Returns all articles that have been bookmarked by the user.
-     */
-    fun getBookmarkedArticles(): List<Article> {
-        return getAllArticles().filter { it.isBookmarked }
-    }
+    /** Returns all currently bookmarked articles. */
+    fun getBookmarkedArticles(): List<Article> = getAllArticles().filter { it.isBookmarked }
 
     /**
-     * Toggles the bookmark state of the article with [articleId].
-     * Adds to bookmarks if not already saved; removes if already saved.
+     * Toggles bookmark state for the article with [articleId].
+     * Adds if not saved; removes if already saved.
      */
     fun toggleBookmark(articleId: Int) {
-        if (_bookmarkedIds.contains(articleId)) {
-            _bookmarkedIds.remove(articleId)
-        } else {
-            _bookmarkedIds.add(articleId)
-        }
+        if (bookmarkedIds.contains(articleId)) bookmarkedIds.remove(articleId)
+        else bookmarkedIds.add(articleId)
     }
 
-    /**
-     * Removes the article with [articleId] from bookmarks.
-     * No-op if the article is not bookmarked.
-     */
+    /** Removes the article with [articleId] from bookmarks. No-op if not bookmarked. */
     fun removeBookmark(articleId: Int) {
-        _bookmarkedIds.remove(articleId)
+        bookmarkedIds.remove(articleId)
     }
 
-    /**
-     * Returns true if the article with [articleId] is currently bookmarked.
-     */
-    fun isBookmarked(articleId: Int): Boolean {
-        return _bookmarkedIds.contains(articleId)
-    }
+    /** Returns true if the article with [articleId] is currently bookmarked. */
+    fun isBookmarked(articleId: Int): Boolean = bookmarkedIds.contains(articleId)
 
-    /**
-     * Returns the current count of bookmarked articles.
-     */
-    fun getBookmarkCount(): Int = _bookmarkedIds.size
+    /** Reactive bookmark count — safe to read inside @Composable functions. */
+    val bookmarkCount: Int get() = bookmarkedIds.size
 
     // ─── Singleton ─────────────────────────────────────────────────────────────
 
@@ -112,10 +85,9 @@ class ArticleRepository private constructor() {
         @Volatile
         private var instance: ArticleRepository? = null
 
-        fun getInstance(): ArticleRepository {
-            return instance ?: synchronized(this) {
+        fun getInstance(): ArticleRepository =
+            instance ?: synchronized(this) {
                 instance ?: ArticleRepository().also { instance = it }
             }
-        }
     }
 }
