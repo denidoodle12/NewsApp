@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -68,6 +69,7 @@ import com.compose.myapplication.ui.theme.ChronicleWhite
 @Composable
 fun SearchScreen(
     onArticleClick: (Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = viewModel()
 ) {
@@ -79,6 +81,7 @@ fun SearchScreen(
         modifier = modifier
             .fillMaxSize()
             .background(ChronicleWhite)
+            .padding(top = contentPadding.calculateTopPadding())
     ) {
         // ── Top Bar ───────────────────────────────────────────────────────────
         Column(
@@ -150,7 +153,10 @@ fun SearchScreen(
             )
         }
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
+        ) {
             // ── Trending Suggestions (shown when query is empty) ───────────────
             if (query.isBlank()) {
                 item {

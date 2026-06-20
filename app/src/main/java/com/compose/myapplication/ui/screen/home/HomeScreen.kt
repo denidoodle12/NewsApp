@@ -2,6 +2,7 @@ package com.compose.myapplication.ui.screen.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,7 @@ import com.compose.myapplication.ui.theme.PlayfairDisplayFontFamily
 @Composable
 fun HomeScreen(
     onArticleClick: (Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel()
 ) {
@@ -71,7 +73,8 @@ fun HomeScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(ChronicleWhite)
+            .background(ChronicleWhite),
+        contentPadding = contentPadding
     ) {
         // ── Top Bar ───────────────────────────────────────────────────────────
         item {

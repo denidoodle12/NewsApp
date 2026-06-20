@@ -2,11 +2,9 @@ package com.compose.myapplication
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,10 +30,11 @@ import com.compose.myapplication.ui.screen.search.SearchScreen
  * Root composable for The Chronicle app.
  *
  * Owns the [NavController], [Scaffold], and [BottomBar]. The bottom bar is
- * hidden (animated slide-out) when the user navigates to the Detail screen.
+ * hidden when the user navigates to the Detail screen.
  *
- * Bookmark count is read from [ArticleRepository] and passed down to
- * [BottomBar] as a plain [Int] to avoid unnecessary recomposition.
+ * [innerPadding] is forwarded to each main screen as [contentPadding] so that
+ * every scrollable list naturally accounts for both the status-bar top inset
+ * and the bottom-navigation-bar bottom inset — without any wrapper Surface.
  */
 @Composable
 fun NewsApp(modifier: Modifier = Modifier) {
@@ -73,74 +72,69 @@ fun NewsApp(modifier: Modifier = Modifier) {
             }
         }
     ) { innerPadding ->
-        // For the detail screen, skip top padding so the hero image is truly full-bleed.
-        // Other screens keep the full innerPadding (status bar top + bottom bar bottom).
-        val topPadding = if (currentRoute.startsWith("detail/")) 0.dp
-                         else innerPadding.calculateTopPadding()
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    top = topPadding,
-                    bottom = innerPadding.calculateBottomPadding()
-                ),
-            color = Color.White
+        // NavHost occupies the full screen. innerPadding is forwarded as contentPadding
+        // to each screen's scrollable list so items are never hidden behind the
+        // status bar (top) or the bottom navigation bar (bottom).
+        NavHost(
+            navController = navController,
+            startDestination = Screen.Home.route,
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None }
         ) {
-            NavHost(
-                navController = navController,
-                startDestination = Screen.Home.route,
-                enterTransition = { EnterTransition.None },
-                exitTransition = { ExitTransition.None }
-            ) {
-                // ── Home ──────────────────────────────────────────────────────
-                composable(route = Screen.Home.route) {
-                    HomeScreen(
-                        onArticleClick = { articleId ->
-                            navController.navigate(Screen.Detail.createRoute(articleId))
-                        }
-                    )
-                }
+            // ── Home ──────────────────────────────────────────────────────────
+            composable(route = Screen.Home.route) {
+                HomeScreen(
+                    onArticleClick = { articleId ->
+                        navController.navigate(Screen.Detail.createRoute(articleId))
+                    },
+                    contentPadding = innerPadding
+                )
+            }
 
-                // ── Search ────────────────────────────────────────────────────
-                composable(route = Screen.Search.route) {
-                    SearchScreen(
-                        onArticleClick = { articleId ->
-                            navController.navigate(Screen.Detail.createRoute(articleId))
-                        }
-                    )
-                }
+            // ── Search ────────────────────────────────────────────────────────
+            composable(route = Screen.Search.route) {
+                SearchScreen(
+                    onArticleClick = { articleId ->
+                        navController.navigate(Screen.Detail.createRoute(articleId))
+                    },
+                    contentPadding = innerPadding
+                )
+            }
 
-                // ── Library ───────────────────────────────────────────────────
-                composable(route = Screen.Library.route) {
-                    LibraryScreen(
-                        onArticleClick = { articleId ->
-                            navController.navigate(Screen.Detail.createRoute(articleId))
-                        }
-                    )
-                }
+            // ── Library ───────────────────────────────────────────────────────
+            composable(route = Screen.Library.route) {
+                LibraryScreen(
+                    onArticleClick = { articleId ->
+                        navController.navigate(Screen.Detail.createRoute(articleId))
+                    },
+                    contentPadding = innerPadding
+                )
+            }
 
-                // ── About ─────────────────────────────────────────────────────
-                composable(route = Screen.About.route) {
-                    AboutScreen()
-                }
+            // ── About ─────────────────────────────────────────────────────────
+            composable(route = Screen.About.route) {
+                AboutScreen(contentPadding = innerPadding)
+            }
 
-                // ── Detail ────────────────────────────────────────────────────
-                composable(
-                    route = Screen.Detail.route,
-                    arguments = listOf(
-                        navArgument(Screen.Detail.ARG_ARTICLE_ID) {
-                            type = NavType.IntType
-                        }
-                    )
-                ) { backStackEntry ->
-                    val articleId = backStackEntry.arguments
-                        ?.getInt(Screen.Detail.ARG_ARTICLE_ID) ?: 0
+            // ── Detail ────────────────────────────────────────────────────────
+            composable(
+                route = Screen.Detail.route,
+                arguments = listOf(
+                    navArgument(Screen.Detail.ARG_ARTICLE_ID) {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+                val articleId = backStackEntry.arguments
+                    ?.getInt(Screen.Detail.ARG_ARTICLE_ID) ?: 0
 
-                    DetailScreen(
-                        articleId = articleId,
-                        onBackClick = { navController.popBackStack() }
-                    )
-                }
+                // DetailScreen manages its own insets (hero image is full-bleed,
+                // overlay icons apply statusBarsPadding internally).
+                DetailScreen(
+                    articleId = articleId,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
         }
     }

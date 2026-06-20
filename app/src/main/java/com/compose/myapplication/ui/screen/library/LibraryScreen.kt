@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -66,6 +67,7 @@ import androidx.compose.material3.HorizontalDivider
 @Composable
 fun LibraryScreen(
     onArticleClick: (Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = viewModel()
 ) {
@@ -80,6 +82,7 @@ fun LibraryScreen(
         modifier = modifier
             .fillMaxSize()
             .background(ChronicleWhite)
+            .padding(top = contentPadding.calculateTopPadding())
     ) {
         // ── Header ────────────────────────────────────────────────────────────
         Row(
@@ -149,7 +152,10 @@ fun LibraryScreen(
                 }
             }
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
+            ) {
                 items(
                     items = bookmarkedArticles,
                     key = { article -> article.id }
